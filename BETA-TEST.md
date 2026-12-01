@@ -25,7 +25,7 @@ Then manually:
 1. Open the invitation email on `dominik.fahrni@gmail.com` and accept it.
 2. Check that both gates hold (otherwise the phone says "test version expired"):
    ```bash
-   npx evenhub ls com.dominikfahrni.simpletransit   # CHANNEL: beta
+   npx evenhub ls com.dominikfahrni.simplepublictransit   # CHANNEL: beta
    npx evenhub testers                                   # status: Active
    ```
 3. Phone: **Even Realities App → Me → Beta tester → Simple transit → Install**.
