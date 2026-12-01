@@ -20,7 +20,7 @@ import {
 } from '@evenrealities/even_hub_sdk'
 import type * as api from './api'
 import { DEFAULT_SETTINGS, bridgeStats, cachedSettings, loadSettings, loadTargets, serial, type Settings, type Target } from './bridge'
-import { DEFAULT_NETWORK, NETWORKS, candidates, getNetwork, isDown, markDown, networkFor, opendata, type Network } from './networks'
+import { DEFAULT_NETWORK, NETWORKS, candidates, firstAnswer, getNetwork, isDown, markDown, networkFor, opendata, type Network } from './networks'
 import { MAP_H, MAP_W, compass, renderMapPng } from './map/board-map'
 import { assignPlatforms, cachedTable, loadSwissTable, swissPosition, transitousPosition, type PlatformInfo } from './map/platforms'
 import { cachedCheckIn, checkInExpired, loadCheckIn, saveCheckIn, type CheckIn } from './checkin'
@@ -479,11 +479,13 @@ export class GlassesApp {
     if (this.shown.get(name) === content) return
     this.shown.set(name, content)
     const page = this.page
-    await serial(async () =>
+    // Not on screen (refused, failed or dropped for an old page): forget it, the next render sends it again
+    const ok = await serial(async () =>
       page === this.page
         ? this.bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: id, containerName: name, content, contentOffset: 0, contentLength: 0 }))
         : false,
-    ).catch(() => this.shown.delete(name))
+    ).catch(() => false)
+    if (!ok && page === this.page && this.shown.get(name) === content) this.shown.delete(name)
   }
 
   /** Full-screen text page. 'loading' switches to the board by itself once departures arrive. */
@@ -809,28 +811,28 @@ export class GlassesApp {
     this.status(`Choosing a connection to ${target.label}`)
   }
 
-  /** Connections from the target's own network; when it fails, from another network covering
-   *  your position (the destination stop is looked up there by name, stop ids differ). */
+  /** Connections from the target's own network; when it fails or finds nothing, from another
+   *  network covering your position (the destination stop is looked up there by name, stop ids differ). */
   private async findConnections(target: Target, query: api.ConnectionQuery, fix: Fix): Promise<ConnectionOption[]> {
     const own = getNetwork(target.network)
     const now = clock()
     const others = NETWORKS.filter((n) => n !== own && n.covers(fix.lat, fix.lng))
     const order = [own, ...others].sort((a, b) => Number(isDown(a, now)) - Number(isDown(b, now)))
-    for (const network of order) {
-      try {
+    const found = await firstAnswer(
+      order,
+      async (network) => {
         let q = query
         if (network !== own && !COORDS.test(target.query)) {
           const stop = (await network.searchLocations(target.place)).find((l) => l.id)
-          if (!stop?.id) continue
+          if (!stop?.id) return null
           q = { ...query, to: stop.id }
         }
         const conns = await network.connections(q, 5)
         return conns.map((c) => ({ trip: buildTrip(c), query: q, network })).filter((o) => o.trip.legs.length > 0)
-      } catch {
-        markDown(network, clock())
-      }
-    }
-    return []
+      },
+      clock,
+    )
+    return found?.items ?? []
   }
 
   private async startTransit(option: ConnectionOption) {
@@ -994,16 +996,30 @@ export class GlassesApp {
 
   // ---------- Input ----------
 
+  /** Back on screen: location updates and the journey image restart, everything is redrawn. */
+  private async enterForeground() {
+    this.foreground = true
+    this.lastDotX = -1
+    await this.startLocation()
+    await this.tick()
+  }
+
   private async onEvent(e: EvenHubEvent) {
     const sys = e.sysEvent
+    const type = sys ? (sys.eventType ?? OsEventTypeList.CLICK_EVENT) : null
+    const lifecycle =
+      type === OsEventTypeList.FOREGROUND_ENTER_EVENT ||
+      type === OsEventTypeList.FOREGROUND_EXIT_EVENT ||
+      type === OsEventTypeList.ABNORMAL_EXIT_EVENT ||
+      type === OsEventTypeList.SYSTEM_EXIT_EVENT
+    // A tap or swipe proves the app is on screen. The enter event after an exit (notification,
+    // dashboard) sometimes never arrives, and without this every update stayed blocked until the
+    // screen was turned off and on again.
+    if (!lifecycle && !this.foreground && (sys || e.textEvent || e.listEvent)) await this.enterForeground()
     if (sys) {
-      const type = sys.eventType ?? OsEventTypeList.CLICK_EVENT
       switch (type) {
         case OsEventTypeList.FOREGROUND_ENTER_EVENT:
-          this.foreground = true
-          this.lastDotX = -1
-          await this.startLocation()
-          return this.tick()
+          return this.enterForeground()
         case OsEventTypeList.FOREGROUND_EXIT_EVENT:
           this.foreground = false
           return

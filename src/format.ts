@@ -191,6 +191,10 @@ export function tripSteps(trip: Trip, p: Progress): { lines: string[]; currentLi
   const isTransferWalk = (i: number) => legs[i]?.kind === 'walk' && legs[i - 1]?.kind === 'ride' && legs[i + 1]?.kind === 'ride'
   const context = legs.find((l) => l.kind === 'ride')?.from.name
   const stop = (name: string, max: number) => truncate(shortStop(name, context), max)
+  // Every step must stay on one row: a wrapped line overflows the box, and the firmware then
+  // scrolls the text itself instead of passing swipes to the app. Stop names give way first.
+  const line = (before: string, name: string, after = '', cap = LINE_CHARS) =>
+    truncate(`${before}${stop(name, Math.min(cap, Math.max(6, LINE_CHARS - before.length - after.length)))}${after}`, LINE_CHARS)
 
   legs.forEach((leg: Leg, i) => {
     if (i === p.legIndex) currentLine = lines.length
@@ -198,7 +202,7 @@ export function tripSteps(trip: Trip, p: Progress): { lines: string[]; currentLi
     const walk = isTransferWalk(i - 1) ? legs[i - 1] : null
     const prev = walk ? legs[i - 2] : legs[i - 1]
     if (leg.kind === 'walk') {
-      lines.push(`${mark(i)} Walk ${duration(leg.to.time - leg.from.time)} → ${stop(leg.to.name, 30)}`)
+      lines.push(line(`${mark(i)} Walk ${duration(leg.to.time - leg.from.time)} → `, leg.to.name, '', 30))
       return
     }
     if (prev?.kind === 'ride') {
@@ -206,20 +210,24 @@ export function tripSteps(trip: Trip, p: Progress): { lines: string[]; currentLi
       const how = walk ? `${wait}, walk ${duration(walk.to.time - walk.from.time)}` : wait
       // Same stop from two data feeds ("Bern" / "BERN") is no change of stop
       const sameStop = shortStop(prev.to.name, context).toLowerCase() === shortStop(leg.from.name, context).toLowerCase()
-      const at = walk && !sameStop ? `${stop(prev.to.name, 18)} → ${stop(leg.from.name, 18)}` : stop(leg.from.name, 28)
       // A change counts as current while walking to the next platform
-      lines.push(`${mark(walk && p.legIndex === i - 1 ? i - 1 : i)} Change at ${at} (${how})`)
-      lines.push(`   arr ${time(prev.to)}${platform(prev.to)} → dep ${time(leg.from)}${platform(leg.from)}`)
+      const head = `${mark(walk && p.legIndex === i - 1 ? i - 1 : i)} Change at `
+      const tail = ` (${how})`
+      if (walk && !sameStop) {
+        const half = Math.min(18, Math.max(6, Math.floor((LINE_CHARS - head.length - tail.length - 3) / 2)))
+        lines.push(truncate(`${head}${stop(prev.to.name, half)} → ${stop(leg.from.name, half)}${tail}`, LINE_CHARS))
+      } else lines.push(line(head, leg.from.name, tail, 28))
+      lines.push(truncate(`   arr ${time(prev.to)}${platform(prev.to)} → dep ${time(leg.from)}${platform(leg.from)}`, LINE_CHARS))
     } else {
-      lines.push(`${mark(i)} ${time(leg.from)}${platform(leg.from)}  ${stop(leg.from.name, 26)}`)
+      lines.push(line(`${mark(i)} ${time(leg.from)}${platform(leg.from)}  `, leg.from.name, '', 26))
     }
-    lines.push(`   ${leg.line} → ${truncate(shortStop(leg.direction, context), LINE_CHARS - leg.line.length - 6)}`)
+    lines.push(line(`   ${leg.line} → `, leg.direction))
   })
 
   const last = legs[legs.length - 1]
   if (last) {
     if (p.arrived) currentLine = lines.length
-    lines.push(`${p.arrived ? '▶' : '○'} ${time(last.to)}${platform(last.to)}  ${stop(last.to.name, 28)}`)
+    lines.push(line(`${p.arrived ? '▶' : '○'} ${time(last.to)}${platform(last.to)}  `, last.to.name, '', 28))
   }
   return { lines, currentLine }
 }

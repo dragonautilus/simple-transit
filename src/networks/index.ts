@@ -76,3 +76,25 @@ export function candidates(setting: string, lat: number, lng: number, now: numbe
   const all = [chosen, ...NETWORKS.filter((n) => n !== chosen && n.covers(lat, lng))]
   return [...all.filter((n) => !isDown(n, now)), ...all.filter((n) => isDown(n, now))]
 }
+
+/**
+ * Asks the networks in order and returns the first non-empty answer with the network that gave
+ * it. A network that fails is marked down. One that answers with nothing is not down, but the next
+ * network may still know the route (Transitous lacks some long-distance and cross-border trains
+ * that the Swiss timetable has). `ask` returns null to skip a network.
+ */
+export async function firstAnswer<T>(
+  networks: Network[],
+  ask: (network: Network) => Promise<T[] | null>,
+  now: () => number,
+): Promise<{ network: Network; items: T[] } | null> {
+  for (const network of networks) {
+    try {
+      const items = await ask(network)
+      if (items?.length) return { network, items }
+    } catch {
+      markDown(network, now())
+    }
+  }
+  return null
+}

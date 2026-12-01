@@ -35,7 +35,7 @@ describe('Transitous adapter', () => {
     // Signature must be stable and distinct per ride (used to find the trip again on refresh)
     expect(trip.signature).toContain('S3')
     const steps = tripSteps(trip, estimateProgress(trip, trip.start, null)).lines.join('\n')
-    expect(steps).toContain('Change at S+U Friedrichstr. Bhf (')
+    expect(steps).toMatch(/Change at S\+U Friedrichstr\. B.* \(2', walk 2'\)/)
     expect(steps).toContain('walk 2')
     expect(steps).not.toContain('Walk 2')
     expect(steps).toContain('S2 → S Blankenfelde (TF) Bhf')
