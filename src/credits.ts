@@ -6,11 +6,13 @@ import sdkLicence from '../node_modules/@evenrealities/even_hub_sdk/LICENSE?raw'
 
 export interface Credit {
   name: string
-  url: string
+  /** Web address shown as plain text (no scheme, not a link): the app only reaches hosts in app.json's network whitelist. */
+  site: string
   /** What the app uses it for. */
   usedFor: string
   licence: string
-  licenceUrl?: string
+  /** Where the licence or terms can be read, plain text like site. */
+  licenceSite?: string
   /** Attribution / notice text as required by the licence or terms. */
   notice?: string
   /** Full licence text, where the licence asks for it to be included with copies. */
@@ -52,7 +54,7 @@ export const CREDITS: CreditGroup[] = [
     items: [
       {
         name: 'Simple transit',
-        url: 'https://opensource.org/license/mit',
+        site: 'opensource.org/license/mit',
         usedFor: 'Source code of this app. Data and third-party software below keep their own licences.',
         licence: 'MIT License',
         fullText: APP_LICENCE,
@@ -64,26 +66,26 @@ export const CREDITS: CreditGroup[] = [
     items: [
       {
         name: 'opentransportdata.swiss',
-        url: 'https://opentransportdata.swiss',
+        site: 'opentransportdata.swiss',
         usedFor: 'Swiss timetable and real-time data (stops, departures, connections, delays, platforms), received through transport.opendata.ch.',
         licence: 'opentransportdata.swiss terms of use',
-        licenceUrl: 'https://opentransportdata.swiss/en/terms-of-use/',
+        licenceSite: 'opentransportdata.swiss/en/terms-of-use',
         notice: 'Source: opentransportdata.swiss. The data is processed (filtered, shortened and combined for display) by Simple transit.',
       },
       {
         name: 'DELFI e.V. (opendata-oepnv.de)',
-        url: 'https://www.opendata-oepnv.de',
+        site: 'opendata-oepnv.de',
         usedFor: 'Nationwide German timetable data, received through Transitous.',
         licence: 'CC BY 4.0',
-        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        licenceSite: 'creativecommons.org/licenses/by/4.0',
         notice: 'Contains data of DELFI e.V., licensed under CC BY 4.0. Changes: converted and combined with other sources by Transitous, filtered and shortened for display by Simple transit.',
       },
       {
         name: 'Further sources via Transitous',
-        url: 'https://transitous.org/sources/',
+        site: 'transitous.org/sources',
         usedFor: 'Regional, national and real-time feeds in many countries (each with its own licence, listed on the Transitous sources page).',
         licence: 'Various (listed per source)',
-        licenceUrl: 'https://transitous.org/sources/',
+        licenceSite: 'transitous.org/sources',
       },
     ],
   },
@@ -92,26 +94,26 @@ export const CREDITS: CreditGroup[] = [
     items: [
       {
         name: 'Transport API (transport.opendata.ch)',
-        url: 'https://transport.opendata.ch',
+        site: 'transport.opendata.ch',
         usedFor: 'Fallback in Switzerland and for trains across the border: stops near you, departures, connections and search.',
         licence: 'MIT License (software), © 2012–2026 Opendata.ch',
-        licenceUrl: 'https://transport.opendata.ch/licenses.html',
+        licenceSite: 'transport.opendata.ch/licenses.html',
         notice: 'Unofficial API, powered by Opendata.ch.',
       },
       {
         name: 'Transitous',
-        url: 'https://transitous.org',
+        site: 'transitous.org',
         usedFor: 'Preferred network: stops near you, departures, connections and search; street map tiles for the departure board map (all countries).',
         licence: 'Transitous usage policy',
-        licenceUrl: 'https://transitous.org/api/',
+        licenceSite: 'transitous.org/api',
         notice: 'Community-run, free service for non-commercial use. Data sources: transitous.org/sources.',
       },
       {
         name: 'MOTIS',
-        url: 'https://github.com/motis-project/motis',
+        site: 'github.com/motis-project/motis',
         usedFor: 'Journey planner software behind Transitous and the Transport API.',
         licence: 'MIT License',
-        licenceUrl: 'https://github.com/motis-project/motis/blob/master/LICENSE',
+        licenceSite: 'github.com/motis-project/motis/blob/master/LICENSE',
       },
     ],
   },
@@ -120,10 +122,10 @@ export const CREDITS: CreditGroup[] = [
     items: [
       {
         name: 'OpenStreetMap',
-        url: 'https://www.openstreetmap.org',
+        site: 'openstreetmap.org',
         usedFor: 'Streets on the departure board map, addresses and places in the search, walking routes.',
         licence: 'Open Database License (ODbL) 1.0',
-        licenceUrl: 'https://www.openstreetmap.org/copyright',
+        licenceSite: 'openstreetmap.org/copyright',
         notice: '© OpenStreetMap contributors',
       },
     ],
@@ -133,14 +135,14 @@ export const CREDITS: CreditGroup[] = [
     items: [
       {
         name: 'Even Hub SDK (@evenrealities/even_hub_sdk 0.0.16)',
-        url: 'https://www.npmjs.com/package/@evenrealities/even_hub_sdk',
+        site: 'npmjs.com/package/@evenrealities/even_hub_sdk',
         usedFor: 'Connection to the Even Realities app and glasses.',
         licence: 'MIT License',
         fullText: sdkLicence.trim(),
       },
       {
         name: 'Vite',
-        url: 'https://vite.dev',
+        site: 'vite.dev',
         usedFor: 'Build tool; a small module-loading helper from Vite is part of the app bundle.',
         licence: 'MIT License',
         fullText: MIT('Copyright (c) 2019-present, VoidZero Inc. and Vite contributors'),

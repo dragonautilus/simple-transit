@@ -3,12 +3,13 @@
 Upload in the developer portal: <https://hub.evenrealities.com> → Simple transit → listing → product screenshots.
 The `evenhub` CLI cannot upload screenshots (it only updates name, tagline, description and icon).
 
-- `screenshots/`: for the listing. 576×288, glasses display on black.
-- `raw/`: the original simulator output (RGBA, transparent background), as captured.
+- `screenshots/`: for the listing. 576×288 RGBA, transparent background, exactly as the simulator writes them.
+  Black backgrounds were rejected in review (Dec 2026): keep them transparent.
+- `raw/`: the original simulator output, as captured.
 
 Captured from the Even Hub simulator (`/api/screenshot/glasses`) with live timetable data on 2026-11-09 (01: with platform labels, later the same day), as the
 submission guidelines ask ("Screenshots match what the app actually renders on device").
-To redo the black versions after new captures: `node scripts/flatten-screenshots.mjs store/raw store/screenshots`.
+After new captures, copy them unchanged from `raw/` to `screenshots/`.
 
 | File | Caption |
 |---|---|

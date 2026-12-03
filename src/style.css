@@ -119,8 +119,10 @@ form.card {
   padding: 12px 16px;
 }
 
-.credit a {
-  color: inherit;
+.credit-site {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  overflow-wrap: anywhere;
 }
 
 .row-sub-wrap,

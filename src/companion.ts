@@ -186,7 +186,6 @@ export function showCheckIn(info: { label: string; arrival: number } | null, onC
 }
 
 function renderCredits() {
-  const link = (url: string, text: string) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
   $<HTMLDivElement>('#credits').innerHTML = CREDITS.map(
     (g) => `
     <h3>${esc(g.title)}</h3>
@@ -195,9 +194,10 @@ function renderCredits() {
         .map(
           (c) => `
         <li class="card credit">
-          <span class="row-title">${link(c.url, c.name)}</span>
+          <span class="row-title">${esc(c.name)}</span>
+          <span class="credit-site">${esc(c.site)}</span>
           <span class="row-sub-wrap">${esc(c.usedFor)}</span>
-          <span class="credit-licence">Licence: ${c.licenceUrl ? link(c.licenceUrl, c.licence) : esc(c.licence)}</span>
+          <span class="credit-licence">Licence: ${esc(c.licence)}${c.licenceSite ? ` (${esc(c.licenceSite)})` : ''}</span>
           ${c.notice ? `<span class="credit-notice">${esc(c.notice)}</span>` : ''}
           ${c.fullText ? `<details><summary>Licence text</summary><pre>${esc(c.fullText)}</pre></details>` : ''}
         </li>`,
